@@ -254,7 +254,7 @@ export function wireSetupButtons({
       } catch {
         // Non-fatal: options page still opens, just without auto-focus.
       }
-      chrome.runtime.openOptionsPage();
+      void chrome.runtime.openOptionsPage();
     })();
   });
 

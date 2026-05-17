@@ -27,6 +27,7 @@ const {
   formEl,
   statusEl,
   tokenEl,
+  daemonPortEl,
   tokenCopyBtn,
   modelPresetEl,
   modelCustomEl,
@@ -209,6 +210,7 @@ const { resolveActiveTab } = createOptionsTabs({
 let booleanSettings: ReturnType<typeof createBooleanSettingsRuntime> | null = null;
 const settingsElements = {
   tokenEl,
+  daemonPortEl,
   languagePresetEl,
   languageCustomEl,
   promptOverrideEl,
@@ -374,6 +376,7 @@ bindOptionsInputs({
   elements: {
     formEl,
     tokenEl,
+    daemonPortEl,
     tokenCopyBtn,
     modelPresetEl,
     modelCustomEl,
