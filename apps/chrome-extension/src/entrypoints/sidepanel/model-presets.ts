@@ -1,4 +1,5 @@
 import { readPresetOrCustomValue } from "../../lib/combo";
+import { daemonOrigin, daemonUrl } from "../../lib/daemon-endpoint";
 import { parseSseEvent } from "../../lib/runtime-contracts";
 import type { Settings } from "../../lib/settings";
 import { parseSseStream } from "../../lib/sse";
@@ -144,7 +145,7 @@ export function createModelPresetsController({
       return;
     }
     try {
-      const response = await fetch("http://127.0.0.1:8787/v1/models", {
+      const response = await fetch(await daemonUrl("/v1/models"), {
         headers: { Authorization: `Bearer ${trimmed}` },
       });
       if (!isCurrentRequest()) return;
@@ -226,7 +227,7 @@ export function createModelPresetsController({
     let winnerModel: string | null = null;
 
     try {
-      const response = await fetch("http://127.0.0.1:8787/v1/refresh-free", {
+      const response = await fetch(await daemonUrl("/v1/refresh-free"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -240,7 +241,7 @@ export function createModelPresetsController({
       }
 
       const streamResponse = await fetch(
-        `http://127.0.0.1:8787/v1/refresh-free/${json.id}/events`,
+        `${await daemonOrigin()}/v1/refresh-free/${json.id}/events`,
         { headers: { Authorization: `Bearer ${token}` } },
       );
       if (!streamResponse.ok)

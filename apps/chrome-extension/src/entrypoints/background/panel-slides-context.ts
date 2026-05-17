@@ -1,3 +1,4 @@
+import { daemonUrl } from "../../lib/daemon-endpoint";
 import { logExtensionEvent } from "../../lib/extension-logs";
 import type { PanelSession } from "./panel-session-store";
 
@@ -73,7 +74,7 @@ export async function handlePanelSlidesContextRequest<
 
   if (!transcriptTimedText && settings.token.trim()) {
     try {
-      const res = await (fetchImpl ?? fetch)("http://127.0.0.1:8787/v1/summarize", {
+      const res = await (fetchImpl ?? fetch)(await daemonUrl("/v1/summarize"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${settings.token.trim()}`,

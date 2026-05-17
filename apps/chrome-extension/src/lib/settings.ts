@@ -9,6 +9,7 @@ import {
 
 export type Settings = {
   token: string;
+  daemonPort: number;
   autoSummarize: boolean;
   hoverSummaries: boolean;
   chatEnabled: boolean;
@@ -77,6 +78,23 @@ export const MAX_MAX_CHARS = 2_000_000;
 const MIN_MAX_OUTPUT_TOKENS = 16;
 const MIN_FONT_SIZE = 12;
 const MAX_FONT_SIZE = 20;
+/** Daemon's own `DAEMON_PORT_DEFAULT` (see src/daemon/constants.ts). */
+export const DEFAULT_DAEMON_PORT = 8787;
+const MIN_PORT = 1;
+const MAX_PORT = 65_535;
+
+function normalizeDaemonPort(value: unknown): number {
+  const numeric =
+    typeof value === "number"
+      ? value
+      : typeof value === "string"
+        ? Number(value.trim())
+        : Number.NaN;
+  if (!Number.isInteger(numeric) || numeric < MIN_PORT || numeric > MAX_PORT) {
+    return DEFAULT_DAEMON_PORT;
+  }
+  return numeric;
+}
 
 const legacyFontFamilyMap = new Map<string, string>([
   [
@@ -300,6 +318,7 @@ function normalizeLineHeight(value: unknown): number {
 
 export const defaultSettings: Settings = {
   token: "",
+  daemonPort: DEFAULT_DAEMON_PORT,
   autoSummarize: true,
   hoverSummaries: false,
   chatEnabled: true,
@@ -359,6 +378,7 @@ export async function loadSettings(): Promise<Settings> {
     ...defaultSettings,
     ...raw,
     token: typeof raw.token === "string" ? raw.token : defaultSettings.token,
+    daemonPort: normalizeDaemonPort(raw.daemonPort),
     model: normalizeModel(raw.model),
     length: normalizeLength(raw.length),
     language: normalizeLanguage(raw.language),
@@ -423,6 +443,7 @@ export async function loadSettings(): Promise<Settings> {
 export async function saveSettings(settings: Settings): Promise<void> {
   const normalized = {
     ...settings,
+    daemonPort: normalizeDaemonPort(settings.daemonPort),
     model: normalizeModel(settings.model),
     length: normalizeLength(settings.length),
     language: normalizeLanguage(settings.language),

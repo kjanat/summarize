@@ -1,3 +1,4 @@
+import { daemonOrigin } from "../../lib/daemon-endpoint";
 import { parseSseEvent, type SseSlidesData } from "../../lib/runtime-contracts";
 import { parseSseStream, type SseMessage } from "../../lib/sse";
 
@@ -74,7 +75,7 @@ export function createSlidesStreamController(
 
     try {
       const res = await (fetchImpl ?? fetch)(
-        `http://127.0.0.1:8787/v1/summarize/${runId}/slides/events`,
+        `${await daemonOrigin()}/v1/summarize/${runId}/slides/events`,
         {
           headers: { Authorization: `Bearer ${token}` },
           signal: nextController.signal,

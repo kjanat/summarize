@@ -1,6 +1,7 @@
 import type { AssistantMessage, Message } from "@earendil-works/pi-ai";
 import { readAgentResponse } from "../../lib/agent-response";
 import { buildChatPageContent } from "../../lib/chat-context";
+import { daemonUrl } from "../../lib/daemon-endpoint";
 import type { Settings } from "../../lib/settings";
 import type { CachedExtract } from "./extract-cache";
 
@@ -120,7 +121,7 @@ export async function handlePanelAgentRequest({
   sendStatus("Sending to AI…");
 
   try {
-    const res = await fetchImpl("http://127.0.0.1:8787/v1/agent", {
+    const res = await fetchImpl(await daemonUrl("/v1/agent"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${settings.token.trim()}`,
@@ -203,7 +204,7 @@ export async function handlePanelChatHistoryRequest({
   });
 
   try {
-    const res = await fetchImpl("http://127.0.0.1:8787/v1/agent/history", {
+    const res = await fetchImpl(await daemonUrl("/v1/agent/history"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${settings.token.trim()}`,

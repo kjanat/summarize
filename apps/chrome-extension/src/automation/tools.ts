@@ -1,4 +1,5 @@
 import type { ToolCall, ToolResultMessage } from "@earendil-works/pi-ai";
+import { daemonOrigin, daemonUrl } from "../lib/daemon-endpoint";
 import { parseSseEvent } from "../lib/runtime-contracts";
 import { loadSettings } from "../lib/settings";
 import { parseSseStream } from "../lib/sse";
@@ -152,7 +153,7 @@ async function executeSummarizeTool(args: SummarizeToolArgs): Promise<SummarizeT
     body.maxCharacters = settings.maxChars;
   }
 
-  const res = await fetch("http://127.0.0.1:8787/v1/summarize", {
+  const res = await fetch(await daemonUrl("/v1/summarize"), {
     method: "POST",
     headers: {
       Authorization: `Bearer ${token}`,
@@ -185,7 +186,7 @@ async function executeSummarizeTool(args: SummarizeToolArgs): Promise<SummarizeT
     throw new Error("Missing summarize run id");
   }
 
-  const streamRes = await fetch(`http://127.0.0.1:8787/v1/summarize/${json.id}/events`, {
+  const streamRes = await fetch(`${await daemonOrigin()}/v1/summarize/${json.id}/events`, {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!streamRes.ok) throw new Error(`${streamRes.status} ${streamRes.statusText}`);

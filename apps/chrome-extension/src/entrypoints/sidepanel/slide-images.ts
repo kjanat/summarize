@@ -10,7 +10,15 @@ export function normalizeSlideImageUrl(
   index: number,
 ): string {
   if (!imageUrl) return "";
-  const stablePrefix = `http://127.0.0.1:8787/v1/slides/${sourceId}`;
+  // The daemon already stamped its real origin (host:port) into imageUrl;
+  // derive the prefix from it instead of assuming the default port.
+  let origin: string;
+  try {
+    origin = new URL(imageUrl).origin;
+  } catch {
+    return imageUrl;
+  }
+  const stablePrefix = `${origin}/v1/slides/${sourceId}`;
   if (imageUrl.startsWith(stablePrefix)) return imageUrl;
   if (!imageUrl.includes("/v1/summarize/")) return imageUrl;
   const queryIndex = imageUrl.indexOf("?");

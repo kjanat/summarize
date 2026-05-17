@@ -1,3 +1,4 @@
+import { daemonUrl } from "../../lib/daemon-endpoint";
 import { readExtensionLogs } from "../../lib/extension-logs";
 
 type LogLevel = "info" | "warn" | "error" | "verbose";
@@ -336,7 +337,7 @@ export function createLogsViewer(options: LogsViewerOptions): LogsViewer {
         return;
       }
 
-      const url = new URL("http://127.0.0.1:8787/v1/logs");
+      const url = new URL(await daemonUrl("/v1/logs"));
       url.searchParams.set("source", source);
       url.searchParams.set("tail", String(tail));
       const res = await (fetchImpl ?? fetch)(url.toString(), {

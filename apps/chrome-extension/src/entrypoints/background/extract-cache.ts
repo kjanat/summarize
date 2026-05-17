@@ -1,4 +1,5 @@
 import { shouldPreferUrlMode } from "@steipete/summarize-core/content/url";
+import { daemonUrl } from "../../lib/daemon-endpoint";
 import type { ExtractResponse } from "./content-script-bridge";
 import {
   routeExtract,
@@ -197,7 +198,7 @@ export async function ensureChatExtract({
     error?: string;
   };
   try {
-    res = await fetchImpl("http://127.0.0.1:8787/v1/summarize", {
+    res = await fetchImpl(await daemonUrl("/v1/summarize"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${settings.token.trim()}`,

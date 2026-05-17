@@ -1,3 +1,4 @@
+import { daemonUrl } from "../../lib/daemon-endpoint";
 import type { Settings, SlidesLayout } from "../../lib/settings";
 import { mountSummarizeControl } from "./pickers";
 import type { SlideTextMode } from "./slides-state";
@@ -63,7 +64,7 @@ async function fetchSlideTools(
 ): Promise<{ ok: boolean; missing: string[] }> {
   const token = (await loadSettings()).token.trim();
   if (!token) return { ok: false, missing: ["daemon token"] };
-  const res = await fetch("http://127.0.0.1:8787/v1/tools", {
+  const res = await fetch(await daemonUrl("/v1/tools"), {
     headers: { Authorization: `Bearer ${token}` },
   });
   if (!res.ok) return { ok: false, missing: ["daemon tools endpoint"] };

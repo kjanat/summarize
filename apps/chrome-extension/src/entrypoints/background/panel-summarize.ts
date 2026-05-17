@@ -1,4 +1,5 @@
 import { shouldPreferUrlMode } from "@steipete/summarize-core/content/url";
+import { daemonUrl } from "../../lib/daemon-endpoint";
 import type { RunStart } from "../../lib/panel-contracts";
 import type { Settings } from "../../lib/settings";
 import { isYouTubeWatchUrl } from "../../lib/youtube-url";
@@ -119,7 +120,7 @@ export async function summarizeActiveTab({
     sendStatus(`Fetching transcript… (${reason})`);
     logPanel("extract:url-fastpath:start", { reason, tabId: tab.id });
     try {
-      const res = await fetchImpl("http://127.0.0.1:8787/v1/summarize", {
+      const res = await fetchImpl(await daemonUrl("/v1/summarize"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${settings.token.trim()}`,
@@ -398,7 +399,7 @@ export async function summarizeActiveTab({
       slidesParallel: wantsParallelSlides,
       timestamps: summaryTimestamps,
     });
-    const res = await fetchImpl("http://127.0.0.1:8787/v1/summarize", {
+    const res = await fetchImpl(await daemonUrl("/v1/summarize"), {
       method: "POST",
       headers: {
         Authorization: `Bearer ${settings.token.trim()}`,
@@ -443,7 +444,7 @@ export async function summarizeActiveTab({
         slides: slidesConfig,
       });
       logPanel("slides:request", { url: resolvedPayload.url });
-      const res = await fetchImpl("http://127.0.0.1:8787/v1/summarize", {
+      const res = await fetchImpl(await daemonUrl("/v1/summarize"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${settings.token.trim()}`,

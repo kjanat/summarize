@@ -3,5 +3,11 @@ packages:
   - packages/*
   - apps/*
 
+allowBuilds:
+  "@google/genai": true
+  esbuild: true
+  protobufjs: true
+  spawn-sync: true
+
 onlyBuiltDependencies:
   - esbuild

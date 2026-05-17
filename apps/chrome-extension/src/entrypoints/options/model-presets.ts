@@ -1,3 +1,5 @@
+import { daemonUrl } from "../../lib/daemon-endpoint";
+
 export function createModelPresetsController({
   presetEl,
   customEl,
@@ -112,7 +114,7 @@ export function createModelPresetsController({
       return;
     }
     try {
-      const res = await fetchImpl("http://127.0.0.1:8787/v1/models", {
+      const res = await fetchImpl(await daemonUrl("/v1/models"), {
         headers: { Authorization: `Bearer ${trimmed}` },
       });
       if (!isCurrentRequest()) return;

@@ -1,3 +1,4 @@
+import { daemonOrigin, daemonUrl } from "../../lib/daemon-endpoint";
 import { logExtensionEvent } from "../../lib/extension-logs";
 import { parseSseEvent } from "../../lib/runtime-contracts";
 import { loadSettings } from "../../lib/settings";
@@ -190,7 +191,7 @@ export function createHoverController({
         timeout: "30s",
       };
 
-      const res = await fetch("http://127.0.0.1:8787/v1/summarize", {
+      const res = await fetch(await daemonUrl("/v1/summarize"), {
         method: "POST",
         headers: {
           Authorization: `Bearer ${token}`,
@@ -209,7 +210,7 @@ export function createHoverController({
       notifyStart({ ok: true });
       logHover("stream-start", { tabId, requestId: msg.requestId, url: msg.url, runId: json.id });
 
-      const streamRes = await fetch(`http://127.0.0.1:8787/v1/summarize/${json.id}/events`, {
+      const streamRes = await fetch(`${await daemonOrigin()}/v1/summarize/${json.id}/events`, {
         headers: { Authorization: `Bearer ${token}` },
         signal: controller.signal,
       });
