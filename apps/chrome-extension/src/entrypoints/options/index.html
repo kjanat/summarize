@@ -132,7 +132,7 @@
           </section>
 
           <section class="section">
-            <h2>Token setup</h2>
+            <h2>Daemon connection</h2>
             <label>
               <span>Token</span>
               <div class="inputRow">
@@ -153,6 +153,22 @@
                     />
                   </svg>
                 </button>
+              </div>
+            </label>
+            <label>
+              <span>Daemon port</span>
+              <input
+                id="daemonPort"
+                type="number"
+                min="1"
+                max="65535"
+                step="1"
+                inputmode="numeric"
+                placeholder="8787"
+              />
+              <div class="hint">
+                Match the port your daemon listens on (default 8787; see
+                <code>summarize daemon status</code>).
               </div>
             </label>
           </section>

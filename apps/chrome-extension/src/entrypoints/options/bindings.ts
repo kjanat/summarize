@@ -6,6 +6,7 @@ type OptionsBindingsArgs = {
   elements: {
     formEl: HTMLFormElement;
     tokenEl: HTMLInputElement;
+    daemonPortEl: HTMLInputElement;
     tokenCopyBtn: HTMLButtonElement;
     modelPresetEl: HTMLSelectElement;
     modelCustomEl: HTMLInputElement;
@@ -67,6 +68,19 @@ export function bindOptionsInputs({
       processesViewer.handleTokenChanged();
     }, 350);
     scheduleAutoSave(600);
+  });
+
+  let daemonPortTimer = 0;
+  elements.daemonPortEl.addEventListener("input", () => {
+    window.clearTimeout(daemonPortTimer);
+    daemonPortTimer = window.setTimeout(() => {
+      // Persist before re-checking: checkDaemonStatus -> daemonUrl() reads the
+      // saved daemonPort from settings, so the new port must land first.
+      void (async () => {
+        await saveNow();
+        void checkDaemonStatus(elements.tokenEl.value);
+      })();
+    }, 400);
   });
 
   elements.tokenCopyBtn.addEventListener("click", () => {

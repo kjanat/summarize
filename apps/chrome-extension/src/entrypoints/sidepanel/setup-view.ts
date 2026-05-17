@@ -114,16 +114,8 @@ export function installStepsHtml({
     ${message ? `<p>${message}</p>` : ""}
     ${installIntro}
     ${daemonIntro}
-    <div class="setup__section">
-      <label class="setup__portRow" for="daemon-port">
-        <span class="setup__title"><strong>Daemon port</strong></span>
-        <input id="daemon-port" type="number" min="1" max="65535" step="1"
-          inputmode="numeric" value="${DEFAULT_DAEMON_PORT}"
-          aria-describedby="daemon-port-hint" />
-      </label>
-      <p class="setup__hint" id="daemon-port-hint">Match the port your daemon listens on (default ${DEFAULT_DAEMON_PORT}; see <code>summarize daemon status</code>).</p>
-    </div>
     <div class="setup__section setup__actions">
+      <button id="open-settings" type="button" class="ghost">Open settings</button>
       <button id="regen" type="button" class="ghost">Regenerate Token</button>
     </div>
     ${troubleshooting}
@@ -244,34 +236,27 @@ export function wireSetupButtons({
     });
   });
 
-  const portInput = setupEl.querySelector<HTMLInputElement>("#daemon-port");
+  // The port itself is configured on the Options page (the canonical,
+  // always-reachable home). Here we only keep the copy-paste install command
+  // accurate when the user runs the daemon on a non-default port.
   const daemonCodeEl = setupEl.querySelector<HTMLElement>("[data-daemon-code]");
-  const renderDaemonCmd = (port: number) => {
-    if (!daemonCodeEl) return;
-    daemonCodeEl.textContent =
-      port === DEFAULT_DAEMON_PORT ? daemonCmd : `${daemonCmd} --port ${port}`;
-  };
-  if (portInput) {
-    void loadSettings().then((settings) => {
-      portInput.value = String(settings.daemonPort);
-      renderDaemonCmd(settings.daemonPort);
+  if (daemonCodeEl) {
+    void loadSettings().then(({ daemonPort }) => {
+      daemonCodeEl.textContent =
+        daemonPort === DEFAULT_DAEMON_PORT ? daemonCmd : `${daemonCmd} --port ${daemonPort}`;
     });
-    const commitPort = () => {
-      void (async () => {
-        const parsed = Number(portInput.value.trim());
-        const valid =
-          Number.isInteger(parsed) && parsed >= 1 && parsed <= 65535
-            ? parsed
-            : (await loadSettings()).daemonPort;
-        portInput.value = String(valid);
-        await patchSettings({ daemonPort: valid });
-        renderDaemonCmd(valid);
-        headerSetStatus("Daemon port saved");
-        setTimeout(() => headerSetStatus(getStatusResetText()), 800);
-      })();
-    };
-    portInput.addEventListener("change", commitPort);
   }
+
+  setupEl.querySelector<HTMLButtonElement>("#open-settings")?.addEventListener("click", () => {
+    void (async () => {
+      try {
+        await chrome.storage.session.set({ focusDaemonPort: true });
+      } catch {
+        // Non-fatal: options page still opens, just without auto-focus.
+      }
+      chrome.runtime.openOptionsPage();
+    })();
+  });
 
   setupEl.querySelector<HTMLButtonElement>("#regen")?.addEventListener("click", () => {
     void (async () => {

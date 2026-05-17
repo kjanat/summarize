@@ -340,6 +340,16 @@ async function load() {
   });
   booleanSettings.setState(loadedState.booleans);
   booleanSettings.render();
+  try {
+    const { focusDaemonPort } = await chrome.storage.session.get("focusDaemonPort");
+    if (focusDaemonPort) {
+      await chrome.storage.session.remove("focusDaemonPort");
+      settingsElements.daemonPortEl.focus();
+      settingsElements.daemonPortEl.scrollIntoView({ block: "center", behavior: "smooth" });
+    }
+  } catch {
+    // Non-fatal: opening Options without auto-focus is acceptable.
+  }
   currentScheme = loadedState.colorScheme;
   currentMode = loadedState.colorMode;
   pickers.update({ scheme: currentScheme, mode: currentMode, ...pickerHandlers });

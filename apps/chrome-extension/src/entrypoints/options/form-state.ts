@@ -5,6 +5,7 @@ import type { createModelPresetsController } from "./model-presets";
 
 type FormElements = {
   tokenEl: HTMLInputElement;
+  daemonPortEl: HTMLInputElement;
   languagePresetEl: HTMLSelectElement;
   languageCustomEl: HTMLInputElement;
   promptOverrideEl: HTMLTextAreaElement;
@@ -55,6 +56,7 @@ export function buildSavedOptionsSettings({
 }): Settings {
   return {
     token: elements.tokenEl.value || defaults.token,
+    daemonPort: Number(elements.daemonPortEl.value) || defaults.daemonPort,
     model: modelPresets.readCurrentValue(),
     length: current.length,
     language: readPresetOrCustomValue({
@@ -111,6 +113,7 @@ export function applyLoadedOptionsSettings({
   elements: FormElements;
 }) {
   elements.tokenEl.value = settings.token;
+  elements.daemonPortEl.value = String(settings.daemonPort);
   {
     const resolved = resolvePresetOrCustom({
       value: settings.language,
